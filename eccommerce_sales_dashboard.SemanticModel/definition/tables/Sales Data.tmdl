@@ -1,0 +1,167 @@
+table 'Sales Data'
+	lineageTag: b4f56324-5fd5-4012-8117-ea28bc7f90c6
+
+	measure 'Total Sales' = SUM('Sales Data'[Sales (₹)])
+		lineageTag: e845d0eb-66bb-4248-9709-2f4701590709
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Orders' = DISTINCTCOUNT('Sales Data'[Order ID])
+		formatString: 0
+		lineageTag: 538dccc6-837d-462a-955b-828e4804626a
+
+	measure 'Total Profit' = SUM('Sales Data'[Profit (₹)])
+		lineageTag: 639943bf-6471-47e9-a010-0356e2b762e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Units Sold' = SUM('Sales Data'[Quantity])
+		lineageTag: b42b7e79-334f-4fa0-9ba7-b159e76fb8fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Total Orders], 0)
+		lineageTag: 7a8dcaf2-0b7a-4979-9719-592a32f3a095
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Sales], 0)
+		lineageTag: 6a6f0a27-717e-40b1-aa24-5005ff81cb3a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 30184b6f-5248-4a4c-8f58-659bf712827d
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 89e4ca58-516a-4452-9e89-5a95fbdc3b74
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		variation Variation
+			isDefault
+			relationship: 385178b8-c6fd-4003-9448-4f2dca7dd2a8
+			defaultHierarchy: LocalDateTable_aa7ba105-a60e-4e72-8b9a-480f4b9aa4b5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category
+		dataType: string
+		lineageTag: b61afea1-6e0a-434d-aeef-0526211b5f21
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: e55322e2-f91c-4a3a-a44f-2c48374fc1fc
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 73f54b56-5dde-4a5f-afd8-498cfde8c338
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price (₹)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1369c134-2431-46a0-9c36-351484c2fcbe
+		summarizeBy: sum
+		sourceColumn: Unit Price (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount %'
+		dataType: double
+		lineageTag: f12b2ad2-20ef-4c28-aa6e-c71494ec4f2a
+		summarizeBy: sum
+		sourceColumn: Discount %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales (₹)'
+		dataType: double
+		lineageTag: dfeffa06-0d28-4aeb-93e2-db631847097f
+		summarizeBy: sum
+		sourceColumn: Sales (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Cost (₹)'
+		dataType: double
+		lineageTag: 491f9748-950f-4c1b-a237-9b2184a96235
+		summarizeBy: sum
+		sourceColumn: Cost (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Profit (₹)'
+		dataType: double
+		lineageTag: e7c5855d-73da-494e-8e15-228c87e47306
+		summarizeBy: sum
+		sourceColumn: Profit (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column City
+		dataType: string
+		lineageTag: 0eb7bd8c-79bb-458b-9e44-bf860cb1d721
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: df4091db-7014-4a57-9187-f662a141a9e6
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Payment Method'
+		dataType: string
+		lineageTag: 314ae346-bfd0-4080-889d-d16df145d77a
+		summarizeBy: none
+		sourceColumn: Payment Method
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales Data' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\acer\OneDrive\Desktop\Ecommerce_Sales_Raw_Data.xlsx"), null, true),
+				    #"Sales Data_Sheet" = Source{[Item="Sales Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Sales Data_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Order Date", type date}, {"Category", type text}, {"Product", type text}, {"Quantity", Int64.Type}, {"Unit Price (₹)", Int64.Type}, {"Discount %", type number}, {"Sales (₹)", type number}, {"Cost (₹)", type number}, {"Profit (₹)", type number}, {"City", type text}, {"State", type text}, {"Payment Method", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
